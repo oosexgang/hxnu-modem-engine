@@ -1,0 +1,13 @@
+[package]
+name = "hakios-cellular"
+version = "0.1.0"
+edition = "2024"
+description = "Rust runtime bridge for libdarwin-cellular (CommCenter, SpringBoard, CoreTelephony, MobileGestalt) (hacki-oss-distributions)"
+license = "MIT"
+
+[dependencies]
+hakios-cell-core = { path = "../hakios-cell-core" }
+
+[lib]
+name = "hakios_cellular"
+crate-type = ["rlib", "staticlib"]

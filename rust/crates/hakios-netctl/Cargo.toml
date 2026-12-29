@@ -1,0 +1,13 @@
+[package]
+name = "hakios-netctl"
+version = "0.1.0"
+edition = "2024"
+description = "Rust cellular and interface control engine for HackiOS net_test/darwin-netctl (hacki-oss-distributions)"
+license = "MIT"
+
+[dependencies]
+hakios-cell-core = { path = "../hakios-cell-core" }
+
+[lib]
+name = "hakios_netctl"
+crate-type = ["rlib", "staticlib"]

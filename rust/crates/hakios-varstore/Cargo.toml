@@ -1,0 +1,14 @@
+[package]
+name = "hakios-varstore"
+version = "0.1.0"
+edition = "2024"
+description = "Fast streaming CRC32, block-diff, and slot header engine for HackiOS /private/var persistence (hacki-oss-distributions)"
+license = "MIT"
+
+[features]
+default = ["std"]
+std = []
+
+[lib]
+name = "hakios_varstore"
+crate-type = ["rlib", "staticlib"]

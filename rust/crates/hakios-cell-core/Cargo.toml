@@ -1,0 +1,10 @@
+[package]
+name = "hakios-cell-core"
+version = "0.1.0"
+edition = "2024"
+description = "HackiOS cellular wire protocol, radio telemetry, and IPv4/QMAP framing helpers (hacki-oss-distributions)"
+license = "MIT"
+
+[lib]
+name = "hakios_cell_core"
+crate-type = ["rlib", "staticlib"]

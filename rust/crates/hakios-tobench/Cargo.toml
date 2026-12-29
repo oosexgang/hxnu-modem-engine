@@ -1,0 +1,14 @@
+[package]
+name = "hakios-tobench"
+version = "0.1.0"
+edition = "2024"
+description = "Fast RWF1 directory archiver and watch-mode change tracker for HackiOS (hacki-oss-distributions)"
+license = "MIT"
+
+[features]
+default = ["std"]
+std = []
+
+[lib]
+name = "hakios_tobench"
+crate-type = ["rlib", "staticlib"]

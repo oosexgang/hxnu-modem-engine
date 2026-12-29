@@ -1,0 +1,10 @@
+[package]
+name = "darwin-place"
+version = "0.1.0"
+edition = "2024"
+description = "Rust CPU-affinity and priority scheduler daemon for HackiOS GSI (hacki-oss-distributions)"
+license = "MIT"
+
+[[bin]]
+name = "darwin-place"
+path = "src/main.rs"

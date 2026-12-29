@@ -1,0 +1,9 @@
+[package]
+name = "darwin-modemd"
+version = "0.1.0"
+edition = "2024"
+description = "HackiOS GSI cellular modem daemon bridging Android RIL/netdevs to XNU (hacki-oss-distributions)"
+license = "MIT"
+
+[dependencies]
+hakios-cell-core = { path = "../hakios-cell-core" }

@@ -1,0 +1,5 @@
+# iOS Cellular Runtime
+
+User-space cellular injection and CoreTelephony entitlement runtime components for HackiOS.
+
+- [cellular/](cellular/): `libdarwin-cellular.dylib` runtime bridge (`cellular_logic.h`, `inject_cellular.m`) injected into cellular services (`CommCenter`, `SpringBoard`) to expose virtual SIM, operator, registration, and data status.
