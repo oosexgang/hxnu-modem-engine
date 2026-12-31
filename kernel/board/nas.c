@@ -58,14 +58,10 @@ darwin_nas_apply(struct darwin_nas_state *state, const void *frame, size_t lengt
 			result_seen = true;
 			success = le16(value) == 0;
 		} else if (message == 0x24 && type == 1) {
-			static unsigned shown;
-
 			if (size < 5 || size < (size_t)5 + value[4]) return -1;
-			if (shown++ < 4) {
-				printf("nas: serving system: registration %u (0 none, 1 registered, 2 searching, 3 denied, 4 unknown), "
-				    "CS %u, PS %u, network %u, %u radios%s%u\n", value[0], value[1], value[2], value[3], value[4],
-				    value[4] ? ", the first " : "", value[4] ? value[5] : 0);
-			}
+			next.calls = value[1];
+			next.packets = value[2];
+			next.serving_radio = value[4] != 0 ? value[5] : 0;
 			/*
 			 * The modem answers the serving system and the signal strength in separate messages, and
 			 * on this phone the two alternate ("registered, no reading" / "not registered, -86 dBm",
@@ -76,7 +72,7 @@ darwin_nas_apply(struct darwin_nas_state *state, const void *frame, size_t lengt
 			next.registered = value[0] == 1;
 			next.bars = next.registered && next.has_signal ? bars_for(next.dbm) : 0;
 			serving = true;
-		} else if (message == 0x24 && type == 0x10 && size >= 5 && size >= (size_t)5 + value[4]) {
+		} else if (message == 0x24 && type == 0x12 && size >= 5 && size >= (size_t)5 + value[4]) {
 			/*
 			 * the current PLMN: MCC, MNC (16 bits each), the description's length and bytes. The name is the
 			 * network's, and goes to the log and to a sysctl: up to a zero, and every byte that is not printable
@@ -85,18 +81,22 @@ darwin_nas_apply(struct darwin_nas_state *state, const void *frame, size_t lengt
 			next.mcc = le16(value);
 			next.mnc = le16(value + 2);
 			darwin_printable(next.operator_name, sizeof(next.operator_name), value + 5, value[4]);
-		} else if ((message == 0x4f || message == 0x51) && type == 0x17 && size >= 4) {
-			level = (int16_t)le16(value); radio = 12; signal = true;
-		} else if ((message == 0x4f || message == 0x51) && type == 0x14 && size >= 6 && radio != 12) {
-			level = (int16_t)le16(value + 2); radio = 8; signal = true;
-		} else if ((message == 0x4f || message == 0x51) && type == 0x13 && size >= 3 && !signal) {
-			level = (int8_t)value[0]; radio = 5; signal = true;
-		} else if ((message == 0x4f || message == 0x51) && type == 0x12 && size >= 1 && !signal) {
-			level = (int8_t)value[0]; radio = 4; signal = true;
+		} else if (message != 0x24 && type >= 0x12 && type <= 0x17) {
+			/*
+			 * a radio's signal: the one it is registered on counts, else the newest kind there is. A reading that is none (a radio
+			 * that is off says -32768 or 0) does not hide another's.
+			 */
+			const uint8_t kind = type == 0x17 && size >= 4 ? 12 : type == 0x14 && size >= 6 ? 8 : type == 0x13 && size >= 3 ? 5 :
+			    type == 0x12 && size >= 1 ? 4 : 0;
+			const int16_t one = kind == 12 ? (int16_t)le16(value) : kind == 8 ? (int16_t)le16(value + 2) : kind != 0 ? (int8_t)value[0] : 0;
+
+			if (one >= -150 && one <= -30 && (radio == 0 || kind == next.serving_radio || (radio != next.serving_radio && kind > radio))) {
+				level = one; radio = kind; signal = true;
+			}
 		}
 	}
 	if (data[0] == 2 && (!result_seen || !success)) return 0;
-	if (signal && level >= -150 && level <= -30) {
+	if (signal) {
 		next.has_signal = true;
 		next.dbm = level;
 		next.radio_interface = radio;
@@ -104,6 +104,7 @@ darwin_nas_apply(struct darwin_nas_state *state, const void *frame, size_t lengt
 	}
 	if (!serving && !signal) return 0;
 	if (next.registered == state->registered && next.has_signal == state->has_signal && next.mcc == state->mcc && next.mnc == state->mnc &&
+	    next.calls == state->calls && next.packets == state->packets && next.serving_radio == state->serving_radio &&
 	    strcmp(next.operator_name, state->operator_name) == 0 &&
 	    next.radio_interface == state->radio_interface && next.dbm == state->dbm && next.bars == state->bars) return 0;
 	*state = next;

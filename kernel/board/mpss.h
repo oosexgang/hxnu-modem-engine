@@ -15,6 +15,8 @@
  *   bsd/dev/board/modem/dms.c           its mode: put online
  *   bsd/dev/board/modem/uim.c           the SIM: the slot it is in, its application, and the network chosen for it
  *   bsd/dev/board/modem/wds.c           the data session: its port, its format, its address
+ *   bsd/dev/board/modem/wms.c           text messages
+ *   bsd/dev/board/modem/voice.c         calls
  *   bsd/dev/board/modem/gnss.c          its satellite receiver, for the GPS daemon
  */
 #ifndef DARWIN_MPSS_H
@@ -45,6 +47,8 @@ extern int32_t darwin_mpss_trustzone(const char *what, uint64_t function, uint64
  */
 extern bool darwin_rmtfs_start(struct darwin_qrtr_router *router);
 extern void darwin_rmtfs_stop(void);
+/* A file of the phone's firmware partition by its path there ("image/modem_pr/..."), as darwin_firmware_read() gives one. */
+extern bool darwin_modem_file(struct darwin_firmware *file, const char *path, uint64_t most);
 extern bool darwin_tqftp_start(struct darwin_qrtr_router *router);
 extern void darwin_tqftp_stop(void);
 extern bool darwin_servreg_start(struct darwin_qrtr_router *router);
@@ -110,6 +114,17 @@ extern void darwin_wds_stop(void);
 extern void darwin_wds_registered(bool registered);
 extern void darwin_wds_advance(void);
 extern bool darwin_wds_up(void);
+
+/*
+ * Text messages, and calls: the service looked up (false: no port), over, and what the modem has not agreed to yet asked for again, which
+ * is called every two seconds. The programs' side is bsd/sys/board/uapi/phone.h.
+ */
+extern bool darwin_wms_start(struct darwin_qrtr_router *router);
+extern void darwin_wms_stop(void);
+extern void darwin_wms_advance(void);
+extern bool darwin_voice_start(struct darwin_qrtr_router *router);
+extern void darwin_voice_stop(void);
+extern void darwin_voice_advance(void);
 
 /*
  * The satellite receiver: its service looked up (false: no port), and over. What the programs want of it goes to the modem from

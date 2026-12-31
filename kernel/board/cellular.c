@@ -1,9 +1,8 @@
 /*
  * The phone on its network: the modem put online, its SIM seen to, the registration and the signal asked for, a data session.
  *
- * The parts are files of their own: the modem's mode (bsd/dev/board/modem/dms.c), the SIM (uim.c), the data session (wds.c), the satellite
- * receiver
- * (gnss.c), and the network access service's client (nas.c), which says whether a network has the phone and how strong it is: answers to
+ * The parts are files of their own: the modem's mode (bsd/dev/board/modem/dms.c), the SIM (uim.c), the data session (wds.c), text messages (wms.c),
+ * calls (voice.c), the satellite receiver (gnss.c), and the network access service's client (nas.c), which says whether a network has the phone and how strong it is: answers to
  * questions, asked every second while the modem comes up and every two seconds afterwards, as no indication is asked for. What comes back
  * is the system's to show: sysctl kern.darwin.cellular_up, _registered, _bars, _operator, _dbm, _radio.
  *
@@ -136,9 +135,9 @@ cellular_changed(__unused void *context, const struct darwin_nas_state *state)
 	darwin_cellular_publish_radio(nas.connected, state->registered, state->registered, false,
 	    state->bars, state->has_signal ? state->dbm : 0, state->has_signal ? state->radio_interface : 0,
 	    state->mcc, state->mnc, state->operator_name);
-	darwin_mpss_tell("mpss: nas: %s%s%s (%u-%u); signal %s%d dBm (%s): %u bars\n", state->registered ? "REGISTERED WITH A NETWORK" :
+	darwin_mpss_tell("mpss: nas: %s%s%s (%u-%u) on %s, attached for calls %u, for packets %u (1 yes, 2 no); signal %s%d dBm (%s): %u bars\n", state->registered ? "REGISTERED WITH A NETWORK" :
 	    "not registered", state->operator_name[0] != 0 ? ", network " : "", state->operator_name, state->mcc, state->mnc,
-	    state->has_signal ? "" : "none read, ", cellular_dbm, cellular_radio_name(state->radio_interface), state->bars);
+	    cellular_radio_name(state->serving_radio), state->calls, state->packets, state->has_signal ? "" : "none read, ", cellular_dbm, cellular_radio_name(state->radio_interface), state->bars);
 	darwin_wds_registered(state->registered);
 }
 
@@ -181,6 +180,7 @@ cellular_open(struct darwin_qrtr_router *router)
 {
 	static const struct { const char *name; bool (*start)(struct darwin_qrtr_router *); } others[] = {
 		{ "LOC (the satellite receiver)", darwin_gnss_start }, { "UIM (the SIM)", darwin_uim_start }, { "WDS (data)", darwin_wds_start },
+		{ "WMS (text messages)", darwin_wms_start }, { "VOICE (calls)", darwin_voice_start },
 	};
 
 	if (cellular_ctrl_handler == NULL) {
@@ -260,6 +260,8 @@ cellular_watch(__unused void *parameter, __unused wait_result_t result)
 		cellular_up = nas.connected;
 		darwin_wds_advance();           /* (a session refused, or ended by the network, is asked for again) */
 		darwin_gnss_advance();
+		darwin_wms_advance();
+		darwin_voice_advance();
 		for (unsigned ms = 0; ms < 2000 && watch_wanted; ms += 100) {
 			sleep_ms(100);
 			/* gpsd or native control asked for an immediate refresh */
@@ -299,6 +301,8 @@ darwin_cellular_stop(void)
 		nas_opened = false;
 	}
 	darwin_gnss_stop();
+	darwin_voice_stop();
+	darwin_wms_stop();
 	darwin_uim_stop();
 	darwin_wds_stop();
 	darwin_dms_stop();

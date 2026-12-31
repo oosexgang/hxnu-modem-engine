@@ -11,8 +11,9 @@ runtime for [HackiOS XNU](https://github.com/oosexgang/hakios-xnu-kernel)
 | `kernel/protocol/gsi_modem.h` | Fixed-layout `SOCK_SEQPACKET` wire contract (`"GSM1"`) between `darwin-modemd` and XNU |
 | `kernel/gsi/gsi_modem.c` | XNU GSI cellular bridge (`/gsi-modem`, `AF_PACKET` `en1` data plane, control sysctl RPC) |
 | `kernel/iokit/BoardBaseband.cpp` | IOKit `IOCellularController`, `DarwinCellularInterface`, and `DarwinIPAppender` nubs |
-| `kernel/board/` | Native Qualcomm MPSS / QMI (`DMS`, `UIM`, `NAS`, `WDS`, `LOC`) / IPA / `en1` drivers |
+| `kernel/board/` | Native Qualcomm MPSS / QMI (`DMS`, `UIM`, `NAS`, `WDS`, `LOC`, `WMS`, `VOICE`) / IPA / `en1` drivers |
 | `ios/cellular/` | `libdarwin-cellular.dylib` runtime bridge (`MGCopyAnswer`, `SBTelephonyManager`, `CoreTelephony`) |
+| `ios/phone/` | `libdarwin-phone.dylib`: text messages in Messages, and calls (no sound yet), through the kernel's `kern.darwin.sms_*` and `kern.darwin.calls` |
 | `rust/crates/hakios-cell-core/` | Zero-dep wire codec, `RadioTech`, `dBm`->bars, PLMN, and IPv4 helpers |
 | `rust/crates/hakios-cellular/` | `arm64e-apple-ios` C-ABI snapshot & control bridge (`libhakios_cellular.a`) |
 | `rust/crates/hakios-netctl/` | `net_test` cellular telemetry & control static library |

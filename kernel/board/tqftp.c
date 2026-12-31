@@ -5,7 +5,7 @@
  * (mcfg), shared objects -- through TFTP carried in QRTR datagrams, from a service numbered 4096 that Linux's tqftpserv and Android's
  * provide; until it has them it stays offline ("device not ready" to every request to go online). Here the partition's directory
  * image/ is in the system image under /fw/image (the image's build: fw-modem/image, pulled from the phone's
- * /vendor/firmware_mnt/image), and served read-only: a read request names a file as /readonly/firmware/image/..., its options
+ * /vendor/firmware_mnt/image), or is read from the partition itself (bsd/dev/board/modem/modem_files.c), and served read-only: a read request names a file as /readonly/firmware/image/..., its options
  * (RFC 2347: blksize, tsize, timeoutms; Qualcomm's wsize, a window of blocks sent without waiting, rsize, how much of the file, and
  * seek, from where) are answered in an OACK, and the blocks go from a port of ours opened for the transfer, as TFTP wants.
  *
@@ -428,7 +428,7 @@ tftp_find(const struct tftp_request *r, struct darwin_firmware *found)
 	if (file != NULL) {
 		snprintf(path, sizeof(path), "image/%s", file);
 	}
-	if (file == NULL || !darwin_firmware_read(found, "fw", path, TFTP_READ_MAX)) {
+	if (file == NULL || (!darwin_firmware_read(found, "fw", path, TFTP_READ_MAX) && !darwin_modem_file(found, path, TFTP_READ_MAX))) {
 		tftp_refuse(r, TFTP_ENOENT, file == NULL ? "not a path served here" : "file not found");
 		return false;
 	}

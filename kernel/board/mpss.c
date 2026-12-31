@@ -55,6 +55,8 @@
  * modem_wait=S (step 7's watch, default 10), modem_listen=S (step 10, default 3), modem_again=1,
  * modem_return=1, as the modem's.
  *
+ *   modem_log=1                with modem=1: every step said in the loader's log as well, not the outcome alone
+ *
  * For looking for a fault, one thing at a time left out or done otherwise:
  *
  *   modem_share_off=1          that buffer not given to the modem at all
@@ -720,7 +722,7 @@ darwin_mpss_init(void)
 		/* all of it, on a thread of its own, and left up */
 		last_step = STEPS;
 		keep = true;
-		quiet = true;
+		quiet = !darwin_boot_option("modem_log");
 		bringup.pause_ms = 0;
 		listen_seconds = 1;
 		bringup.new_from = STEPS + 1;

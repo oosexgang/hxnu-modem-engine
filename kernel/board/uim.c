@@ -255,8 +255,8 @@ selection_tell(const struct qmi_message *m)
 	(void)qmi_message_number(m, 0x11, 2, &mode);
 	(void)qmi_message_number(m, 0x16, 1, &choice);
 	(void)qmi_message_number(m, 0x10, 1, &emergency);
-	(void)qmi_message_number(m, 0x14, 1, &roaming);
-	(void)qmi_message_number(m, 0x1c, 4, &domain);
+	(void)qmi_message_number(m, 0x14, 2, &roaming);
+	(void)qmi_message_number(m, 0x18, 4, &domain);
 	darwin_mpss_tell("mpss: nas: SYSTEM SELECTION: mode preference %#x (bits: 1 CDMA, 2 EVDO, 4 GSM, 8 UMTS, 0x10 LTE, 0x40 TD-SCDMA), "
 	    "network selection %u (0 automatic, 1 manual), emergency mode %u, roaming %u, service domain %#x (0 CS, 1 PS, 2 both)\n",
 	    (uint32_t)mode, (uint32_t)choice, (uint32_t)emergency, (uint32_t)roaming, (uint32_t)domain);
@@ -281,8 +281,8 @@ selection_tell_system(const struct qmi_message *m)
 		}
 	}
 	(void)qmi_message_u32(m, 0x27, &refused);
-	darwin_mpss_tell("mpss: nas: SYSTEM INFO: %sSIM reject %u (0 available, 1 not available, 2 CS invalid, 3 CS and PS invalid, "
-	    "4 PS invalid)\n", line, refused);
+	darwin_mpss_tell("mpss: nas: SYSTEM INFO: %sSIM reject %u (0 not available, 1 available, 2 refused for calls, "
+	    "3 for packets, 4 for both)\n", line, refused);
 }
 
 static void

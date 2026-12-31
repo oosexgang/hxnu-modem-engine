@@ -403,7 +403,7 @@ static void
 wds_started(const struct qmi_message *m, bool good, uint32_t result, uint32_t error)
 {
 	uint32_t handle = 0;
-	uint64_t reason = ~0ull;
+	uint64_t reason = ~0ull, detail = 0;
 
 	lck_mtx_lock(&data_lock);
 	data.started = good;
@@ -417,8 +417,11 @@ wds_started(const struct qmi_message *m, bool good, uint32_t result, uint32_t er
 		return;
 	}
 	(void)qmi_message_number(m, 0x10, 2, &reason);
-	darwin_mpss_tell("mpss: wds: the data session is refused for now: result %u, error %u%s, call end reason %u (will retry)\n", result,
-	    error, error == DATA_NOT_ATTACHED ? " (invalid operation: the packet domain is not attached yet)" : "", (uint32_t)reason);
+	(void)qmi_message_number(m, 0x11, 4, &detail);
+	darwin_mpss_tell("mpss: wds: the data session is refused for now: result %u, error %u%s, call end reason %u (3: no service), in detail type %u "
+	    "(2 the modem's own, 3 its call manager's, 6 the network's) reason %u (will retry)\n", result,
+	    error, error == DATA_NOT_ATTACHED ? " (invalid operation: the packet domain is not attached yet)" : "", (uint32_t)reason,
+	    (uint32_t)(detail & 0xffff), (uint32_t)(detail >> 16));
 }
 
 static void
